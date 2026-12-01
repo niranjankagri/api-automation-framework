@@ -13,7 +13,7 @@
 
 	<properties>
 		<!-- AspectJ weaver used by Allure to record @Step methods -->
-		<aspectj.version>1.9.26</aspectj.version>
+		<aspectj.version>1.9.27</aspectj.version>
 		<log4j.version>2.26.1</log4j.version>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
@@ -64,13 +64,13 @@
 		<dependency>
 			<groupId>com.fasterxml.jackson.core</groupId>
 			<artifactId>jackson-databind</artifactId>
-			<version>2.22.4</version>
+			<version>2.23.0</version>
 		</dependency>
 		<!-- Allure results (@Step, @Description); view with `allure serve allure-results` -->
 		<dependency>
 			<groupId>io.qameta.allure</groupId>
 			<artifactId>allure-testng</artifactId>
-			<version>3.0.1</version>
+			<version>3.1.1</version>
 		</dependency>
 		<!-- Extent HTML report (see com.typicode.testdata.BaseTest) -->
 		<dependency>
