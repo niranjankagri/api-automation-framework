@@ -66,7 +66,7 @@ Each manager builds the request with `RequestBuilder`, checks the status code, a
 | Main scenario | `tc207_validateEmailFormatOnComments`: find the user by username → fetch their posts → fetch every comment on those posts → soft-assert that each email is valid |
 | Report demo | `passTest`, `failTest`, `skipTest`: show the pass/fail/skip layouts in the reports (`failTest` always fails and `skipTest` always skips, on purpose) |
 
-JSONPlaceholder fakes write operations: POST, PUT, PATCH and DELETE return realistic responses but nothing is stored.
+JSONPlaceholder fakes write operations: POST, PUT, PATCH and DELETE return realistic responses but nothing is stored. They do echo the JSON they were sent, so the write tests compare the title, body and user id in the response with the request; a status code alone would also pass when the server ignores the body.
 
 Every real test starts with its case ID (`tc201_...`, description `[TC-201] ...`); TC-201 to TC-211 are written out for a manual run in [docs/manual-test-cases.md](docs/manual-test-cases.md).
 
