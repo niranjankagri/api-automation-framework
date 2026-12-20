@@ -112,6 +112,7 @@ public class TypicodeTest extends BaseTest {
 	
 	/**
 	 * POST /posts creates a post with random title and body; the response contains the new id
+	 * and the values that were sent (they are missing when the server did not read the body)
 	 */
 	@Test (description="[TC-208] Validating create post endpoint")
 	@Description("Test Description: Validating create post endpoint")
@@ -119,20 +120,25 @@ public class TypicodeTest extends BaseTest {
 		User user = Manager.getUserManager().getUserByUserName(getUsername());
 		
 		// Request body for the new post
+		String postTitle = Util.getRandomWord();
+		String postBody = Util.getRandomWord();
 		JSONObject post = new JSONObject();
 		post.put("userId", user.getId());
-		post.put("title", Util.getRandomWord());
-		post.put("body", Util.getRandomWord());
+		post.put("title", postTitle);
+		post.put("body", postBody);
 		
 		String responseBody = Manager.getPostManager().createPost(post.toString());
 		
-		// The created post comes back with an id
-		post = new JSONObject(responseBody);
-		Assert.assertNotNull(post.get("id"));
+		// The created post comes back with an id and with the values that were sent
+		JSONObject createdPost = new JSONObject(responseBody);
+		Assert.assertNotNull(createdPost.get("id"));
+		Assert.assertEquals(createdPost.optInt("userId"), user.getId());
+		Assert.assertEquals(createdPost.optString("title"), postTitle);
+		Assert.assertEquals(createdPost.optString("body"), postBody);
 	}
 	
 	/**
-	 * PUT /posts/1 replaces post 1 with a new random title and body
+	 * PUT /posts/1 replaces post 1 with a new random title and body; the response is the whole new post
 	 */
 	@Test (description="[TC-209] Validating update post by put method")
 	@Description("Test Description: Validating update post by put method")
@@ -141,25 +147,29 @@ public class TypicodeTest extends BaseTest {
 		String postBody = Util.getRandomWord();
 		
 		// Read post 1 and change its title and body
-		// Note: Post has no toString(), so post.toString() below sends "com.typicode.response.Post@..." instead of JSON;
-		// JSONPlaceholder still answers 200
 		Post post = Manager.getPostManager().getPostByPostId(1);
 		post.setTitle(postTitle);
 		post.setBody(postBody);
 		
-		post = Manager.getPostManager().updatePostByPut(post.toString(), 1);
+		// new JSONObject(post) reads the getters of Post, so the whole post is sent as JSON
+		Post updatedPost = Manager.getPostManager().updatePostByPut(new JSONObject(post).toString(), 1);
 		
-		Assert.assertEquals(post.getId(), 1);
+		Assert.assertEquals(updatedPost.getId(), 1);
+		Assert.assertEquals(updatedPost.getUserId(), post.getUserId());
+		Assert.assertEquals(updatedPost.getTitle(), postTitle);
+		Assert.assertEquals(updatedPost.getBody(), postBody);
 	}
 	
 	/**
-	 * PATCH /posts/1 changes only the title and body of post 1
+	 * PATCH /posts/1 changes only the title and body of post 1; the user stays the same
 	 */
 	@Test (description="[TC-210] Validating update post by patch method")
 	@Description("Test Description: Validating update post by patch method")
 	public void tc210_validateUpdatePostbyPatchMethod() {
 		String postTitle = Util.getRandomWord();
 		String postBody = Util.getRandomWord();
+		
+		int userId = Manager.getPostManager().getPostByPostId(1).getUserId();
 		
 		// Only the fields to change
 		JSONObject body = new JSONObject();
@@ -169,6 +179,9 @@ public class TypicodeTest extends BaseTest {
 		Post post = Manager.getPostManager().updatePostByPatch(body.toString(), 1);
 		
 		Assert.assertEquals(post.getId(), 1);
+		Assert.assertEquals(post.getUserId(), userId);
+		Assert.assertEquals(post.getTitle(), postTitle);
+		Assert.assertEquals(post.getBody(), postBody);
 	}
 	
 	/**

@@ -86,23 +86,23 @@ All in `src/test/java/com/typicode/tests/TypicodeTest.java`.
 
 | # | Step | Expected result |
 |---|---|---|
-| 1 | `POST /posts` with `{"userId":<Samantha's id>,"title":"<random word>","body":"<random word>"}` | `201`; the answer has an `id` |
+| 1 | `POST /posts` with `{"userId":<Samantha's id>,"title":"<random word>","body":"<random word>"}` | `201`; the answer has an `id` and the `userId`, `title` and `body` that were sent |
 
 ### TC-209 Replace a post with PUT
 
 | # | Step | Expected result |
 |---|---|---|
 | 1 | `GET /posts/1`, change title and body to random words | |
-| 2 | `PUT /posts/1` with the whole post | `200`; `id` `1` |
+| 2 | `PUT /posts/1` with the whole post | `200`; `id` `1`, the same `userId`, the new `title` and `body` |
 
-Known quirk of the automated test: it sends the Java object's default text instead of JSON
-(`Post` has no `toString()`); JSONPlaceholder still answers 200. Send real JSON when testing by hand.
+For TC-208 to TC-210, send the header `Content-Type: application/json`. Without it JSONPlaceholder ignores
+the body and still answers 200 or 201, so the status code and the `id` alone do not prove the write was read.
 
 ### TC-210 Change a post with PATCH
 
 | # | Step | Expected result |
 |---|---|---|
-| 1 | `PATCH /posts/1` with `{"title":"<random>","body":"<random>"}` | `200`; `id` `1` |
+| 1 | `PATCH /posts/1` with `{"title":"<random>","body":"<random>"}` | `200`; `id` `1`, the new `title` and `body`, `userId` unchanged |
 
 ### TC-211 Delete a post
 

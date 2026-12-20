@@ -4,11 +4,14 @@ import com.typicode.constants.URL;
 import com.typicode.utils.Util;
 
 import io.restassured.RestAssured;
+import io.restassured.http.ContentType;
 import io.restassured.specification.RequestSpecification;
 
 /**
  * Sends HTTP requests to the API with REST Assured and wraps each response in a ResponseBuilder.
  * The managers extend this class and call getApiConnection().get(...) etc.
+ * Request bodies go out as application/json: without that header REST Assured sends text/plain, and
+ * JSONPlaceholder then ignores the body but still answers 200 or 201.
  * Note: the request specification is static and RestAssured.baseURI is global, so this is not thread-safe.
  */
 public class RequestBuilder {
@@ -46,7 +49,7 @@ public class RequestBuilder {
      */
 	public ResponseBuilder post(String uri, String data) {
 		Util.logInfoMessage("Base url : " + URL.BASE_URL + ", URI : " + uri);
-		return new ResponseBuilder(apiConnection.body(data).post(uri));
+		return new ResponseBuilder(apiConnection.contentType(ContentType.JSON).body(data).post(uri));
 	}
 	
 	/**
@@ -57,7 +60,7 @@ public class RequestBuilder {
      */
 	public ResponseBuilder put(String uri, String data) {
 		Util.logInfoMessage("Base url : " + URL.BASE_URL + ", URI : " + uri);
-		return new ResponseBuilder(apiConnection.body(data).put(uri));
+		return new ResponseBuilder(apiConnection.contentType(ContentType.JSON).body(data).put(uri));
 	}
 	
 	/**
@@ -68,7 +71,7 @@ public class RequestBuilder {
      */
 	public ResponseBuilder patch(String uri, String data) {
 		Util.logInfoMessage("Base url : " + URL.BASE_URL + ", URI : " + uri);
-		return new ResponseBuilder(apiConnection.body(data).patch(uri));
+		return new ResponseBuilder(apiConnection.contentType(ContentType.JSON).body(data).patch(uri));
 	}
 	
 	/**
